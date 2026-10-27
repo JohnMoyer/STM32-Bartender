@@ -145,7 +145,7 @@ int main(void) {
 				lcd_print_nb("Clear hose...");
 				bar_counter = 0;
 
-				pourDrink(ing->motor_id, PURGE_MS, 0);
+				spin_stepper_ms(ing->motor_id, PURGE_MS, 0);
 
 			}
 
@@ -255,7 +255,7 @@ int main(void) {
 			        lcd_print_nb("Pouring...");
 			        bar_counter = 0;
 
-			        pourDrink(ing->motor_id, ing->pour_ms, 1);
+			        spin_stepper_ms(ing->motor_id, ing->pour_ms, 1);
 			    }
 			}
 	}

@@ -151,7 +151,7 @@ void spinDegrees(uint16_t degrees, uint32_t tMS, uint8_t dir) {
 	startMove(steps, delayUs, dir);
 }
 
-void pourDrink(uint8_t motor, uint32_t ms, uint8_t dir) {
+void spin_stepper_ms(uint8_t motor, uint32_t ms, uint8_t dir) {
 	selectStepper(motor);
 	enableSelector();
 	startPour(0xFFFFFF, dir);
