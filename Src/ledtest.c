@@ -7,7 +7,7 @@
 
 #include <stdint.h>
 #include "ledtest.h"
-#include "stm32f103x6.h"
+#include "stm32f103xb.h"
 
 
 void initLed() {

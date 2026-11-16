@@ -7,7 +7,7 @@
 
 #include <stdint.h>
 #include "delay.h"
-#include "stm32f103x6.h"
+#include "stm32f103xb.h"
 
 #define CPU_FREQ 8000000UL
 

@@ -9,7 +9,7 @@
 
 const Drink drink_menu[] = {
     {
-        .name = "Tasty One",
+        .name = "Big Nelson",
         .num_ingredients = 1,
         .includes_valve_1 = 1,
         .ingredients = {
@@ -17,7 +17,7 @@ const Drink drink_menu[] = {
         }
     },
     {
-        .name = "Drink 2",
+        .name = "Screwdriver",
         .num_ingredients = 2,
         .includes_valve_1 = 0,
         .ingredients = {

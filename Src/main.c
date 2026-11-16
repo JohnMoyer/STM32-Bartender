@@ -8,6 +8,7 @@
 #include "motor.h"
 #include "drinks.h"
 #include "valve.h"
+#include "ice_stepper.h"
 #include "stm32f103xb.h"
 
 #define CCW 					1
@@ -18,7 +19,7 @@
 #define THREE_SECOND 			3000
 
 #define PURGE_MS 				3000
-#define VALVE_MS 				8000
+#define VALVE_MS 				16000
 
 #define ICE_MACHINE_MM 			225
 #define VALVE_1_MM 				533
@@ -124,7 +125,8 @@ int main(void) {
 		if (state == STATE_MOVING_TO_VALVE || state == STATE_MOVING_TO_ICE
 				|| state == STATE_MOVING_TO_NEXT
 		        || state == STATE_RETURNING_HOME || state == STATE_POURING
-		        || state == STATE_PURGING) {
+		        || state == STATE_PURGING
+				|| state == STATE_ICE_DISPENSE || state == STATE_ICE_BREAK) {
 			if (!stepper_done && steps_remaining > 50) {
 				updateProgressBar();
 			}
@@ -196,68 +198,64 @@ int main(void) {
 			}
 		}
 
-		if (stepper_done && state != STATE_IDLE && state != STATE_POURING
-				&& state != STATE_PURGING) {
+		if (stepper_done 	&& state != STATE_IDLE 
+							&& state != STATE_POURING
+							&& state != STATE_PURGING) 
+		{
 			stepper_done = 0;
 
-			    if (state == STATE_MOVING_TO_VALVE) {
-					current_pos_mm = VALVE_1_MM;
+			if (state == STATE_MOVING_TO_VALVE) {
+				current_pos_mm = VALVE_1_MM;
 
-					lcd_set_cursor_nb(0, 0);
-					lcd_print_nb("Dispensing...   ");
-					valveOn(1);
-					delayStkMs(VALVE_MS);
-					valveOff(1);
+				lcd_set_cursor_nb(0, 0);
+				lcd_print_nb("Dispensing...   ");
+				valveOn(1);
+				delayStkMs(VALVE_MS);
+				valveOff(1);
+				move_to_first_ingredient();
 
-					move_to_first_ingredient();
+			} else if (state == STATE_MOVING_TO_ICE) {
+				state = STATE_ICE_BREAK;
+			    // Arrived at ice machine
+			    current_pos_mm = ICE_MACHINE_MM;
+			    lcd_set_cursor_nb(0, 0);
+			    lcd_print_nb("Breaking ice... ");
+				bar_counter = 0;
+			    break_ice();
 
-			    } else if (state == STATE_MOVING_TO_ICE) {
-			        // Arrived at ice machine
-			        current_pos_mm = ICE_MACHINE_MM;
+			} else if (state == STATE_ICE_BREAK) {
+				state = STATE_ICE_DISPENSE;
 
-			        // Break up ice - CCW 1 second
-			        lcd_set_cursor_nb(0, 0);
-			        lcd_print_nb("Breaking ice... ");
-			        setMotorSpeed(50);
-			        motorRunMS(CCW, 1000);
+				lcd_set_cursor_nb(0, 0);
+				lcd_print_nb("Dispensing ice...");
+				bar_counter = 0;
+				pour_ice();
 
-			        // Dispense ice - CW 4 seconds
-			        lcd_set_cursor_nb(0, 0);
-			        lcd_print_nb("Dispensing ice..");
-			        setMotorSpeed(100);
-			        motorRunMS(CW, 4000);
-
-			        motorOff();
-
-			        if (drink_menu[selected_drink].includes_valve_1) {
-						move_to(VALVE_1_MM, STATE_MOVING_TO_VALVE,
-								"Moving to valve");
-			        } else {
-						move_to_first_ingredient();
-			        }
-
-			    } else if (state == STATE_RETURNING_HOME) {
-			        current_pos_mm = 0;
-			        state = STATE_IDLE;
-			        show_idle_screen();
-
+			} else if (state == STATE_ICE_DISPENSE) {
+				if (drink_menu[selected_drink].includes_valve_1) {
+					move_to(VALVE_1_MM, STATE_MOVING_TO_VALVE,
+							"Moving to valve");
 			    } else {
-			        // STATE_MOVING_TO_NEXT — arrived at ingredient
-			        const Ingredient *ing =
-			                &drink_menu[selected_drink].ingredients[current_ingredient];
-
-			        current_pos_mm = ing->position_mm;
-			        state = STATE_POURING;
-
-			        i2c_clear_queue();
-			        lcd_clear_nb();
-			        lcd_set_cursor_nb(0, 0);
-			        lcd_print_nb("Pouring...");
-			        bar_counter = 0;
-
-			        spin_stepper_ms(ing->motor_id, ing->pour_ms, 1);
+					move_to_first_ingredient();
 			    }
+			} else if (state == STATE_RETURNING_HOME) {
+			    current_pos_mm = 0;
+			    state = STATE_IDLE;
+			    show_idle_screen();
+			} else {
+			    // STATE_MOVING_TO_NEXT — arrived at ingredient
+			    const Ingredient *ing =
+			            &drink_menu[selected_drink].ingredients[current_ingredient];
+			    current_pos_mm = ing->position_mm;
+			    state = STATE_POURING;
+			    i2c_clear_queue();
+			    lcd_clear_nb();
+			    lcd_set_cursor_nb(0, 0);
+			    lcd_print_nb("Pouring...");
+			    bar_counter = 0;
+			    spin_stepper_ms(ing->motor_id, ing->pour_ms, 1);
 			}
+		}
 	}
 }
 

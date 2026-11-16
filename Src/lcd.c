@@ -47,7 +47,7 @@ void lcd_progress_bar(uint32_t current, uint32_t total) {
 
     lcd_set_cursor_nb(1, 0);
     for (uint8_t i = 0; i < 16; i++) {
-        if (i < filled) {
+        if (i < filled + 1) {
             lcd_queue_byte_nb(0xFF, LCD_RS);  // full block character
         } else {
             lcd_queue_byte_nb(' ', LCD_RS);   // empty
