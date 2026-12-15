@@ -48,7 +48,7 @@ void stepperInit(void) {
     GPIOA->CRL |= GPIO_CRL_MODE3_0 | GPIO_CRL_MODE3_1;
 
     TIM2->PSC = 8 - 1;
-    TIM2->EGR = TIM_EGR_UG
+    TIM2->EGR = TIM_EGR_UG;
     TIM2->ARR = 1000 - 1;									//Default 1ms period, overwritten later
     TIM2->DIER |= TIM_DIER_UIE_Msk;
     TIM2->CR1 &= ~TIM_CR1_CEN_Msk;
