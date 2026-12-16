@@ -12,5 +12,6 @@
     ],
     "cmake.configureArgs": [
         "-DCMAKE_COMMAND=cube-cmake"
-    ]
+    ],
+    "cmake.sourceDirectory": "C:/STM32-Bartender/Code"
 }
