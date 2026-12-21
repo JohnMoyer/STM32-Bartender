@@ -1,0 +1,10 @@
+/*
+
+!.gitignore
+!*.ioc
+!Core/
+!CMakeLists.txt
+!CMakePresets.json
+!cmake/
+!*.ld
+!*.s

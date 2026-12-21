@@ -12,7 +12,11 @@
 #define CPU_FREQ 8000000UL
 
 void delayStkUs(uint32_t us) {
-    SysTick->LOAD = us - 1;
+    if (us > 1) {
+        SysTick->LOAD = us - 1;
+    } else {
+        SysTick->LOAD = 1;
+    }
     SysTick->VAL  = 0;
     SysTick->CTRL = 0x1;
 
