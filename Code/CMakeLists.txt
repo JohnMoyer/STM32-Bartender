@@ -50,6 +50,7 @@ add_executable(${PROJECT_NAME}
     Src/system_stm32f1xx.c
     Src/valve.c
     Src/ice_stepper.c
+    Src/lcd_gpio.c
     Startup/startup_stm32f103c8tx.s
 )
 

@@ -42,11 +42,6 @@ void motorControlInit() {
 	GPIOA->CRH &= ~(0xF);
 	GPIOA->CRH |= ALT_FUNC_PUSH_PULL_PA8;
 
-	TIM4->PSC = 7999;
-	TIM4->ARR = 0xFFFF;
-	TIM4->EGR |= TIM_EGR_UG;
-	TIM4->SR &= ~(TIM_SR_UIF);
-
 	//16KHz PWM
 	TIM1->PSC = 0;
 	TIM1->ARR = 499;													//8MHz / 500 = 16KHz
@@ -75,30 +70,30 @@ void motorOff() {
 	TIM1->CCR1 = 0;
 }
 
-void motorRunMS(uint8_t dir, uint16_t ms) {
-	switch (dir) {
-	case 0:
-		GPIOA->BSRR = PIN_IN1;
-		GPIOA->BRR = PIN_IN2;
-	break;
-	case 1:
-		GPIOA->BRR = PIN_IN1;
-		GPIOA->BSRR = PIN_IN2;
-	break;
-	default:
-		GPIOA->BRR = (PIN_IN1 | PIN_IN2);
-	}
+// void motorRunMS(uint8_t dir, uint16_t ms) {
+// 	switch (dir) {
+// 	case 0:
+// 		GPIOA->BSRR = PIN_IN1;
+// 		GPIOA->BRR = PIN_IN2;
+// 	break;
+// 	case 1:
+// 		GPIOA->BRR = PIN_IN1;
+// 		GPIOA->BSRR = PIN_IN2;
+// 	break;
+// 	default:
+// 		GPIOA->BRR = (PIN_IN1 | PIN_IN2);
+// 	}
 
-	TIM4->CR1 &= ~TIM_CR1_CEN;
-	TIM4->CNT = 0;
-	TIM4->ARR = ms;
-	TIM4->SR &= ~TIM_SR_UIF;
+// 	TIM4->CR1 &= ~TIM_CR1_CEN;
+// 	TIM4->CNT = 0;
+// 	TIM4->ARR = ms;
+// 	TIM4->SR &= ~TIM_SR_UIF;
 
-	TIM4->CR1 |= TIM_CR1_CEN;
-	while (!(TIM4->SR & TIM_SR_UIF));
+// 	TIM4->CR1 |= TIM_CR1_CEN;
+// 	while (!(TIM4->SR & TIM_SR_UIF));
 
-	TIM4->CR1 &= ~(TIM_CR1_CEN);
-	TIM4->SR &= ~TIM_SR_UIF;
-	motorOff();
-}
+// 	TIM4->CR1 &= ~(TIM_CR1_CEN);
+// 	TIM4->SR &= ~TIM_SR_UIF;
+// 	motorOff();
+// }
 

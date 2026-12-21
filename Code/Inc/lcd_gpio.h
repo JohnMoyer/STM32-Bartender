@@ -16,19 +16,20 @@
 
 typedef struct {
     uint8_t data;
-    uint8_t rs
-} lcd_transaction
+    uint8_t rs;
+} lcd_transaction;
 
 typedef enum {
-    LCD_IDLE,
-    LCD_START_BYTE,
-    LCD_UPPER_HIGH,
-    LCD_UPPER_LOW,
-    LCD_LOWER_SETUP,
-    LCD_LOWER_HIGH,
-    LCD_LOWER_LOW
-} lcd_state;    
+    LCD_IDLE,           // If clearning and returning to (0,0), 3ms
+    LCD_START_BYTE,     // Set RS and upper nibble, 5us
+    LCD_UPPER_HIGH,     // Bring E high, 5us
+    LCD_UPPER_LOW,      // Bring E low, 5us
+    LCD_LOWER_SETUP,    // Set lower nibble, 5us
+    LCD_LOWER_HIGH,     // Bring E high, 5us
+    LCD_LOWER_LOW       // Bring E low, 5us
+} lcd_state_t;    
 // Allows TIM4 interrupt handler to step through each write quickly
+#define LCD_QUEUE_SIZE      161UL
 
 #define D7_PORT         GPIOB
 #define D6_PORT         GPIOB
@@ -52,12 +53,13 @@ typedef enum {
 #define WRITE_LOW       0
 #define WRITE_HIGH      1
 
-#define PB7_3_OUT_PP    ((uint32_t)0x3333 << 12UL)
+#define PB7_3_CLEAR     ((uint32_t)0xFFFFF << 12UL)
+#define PB7_3_OUT_PP    ((uint32_t)0x33333 << 12UL)
 
 extern void lcd_gpio_init(void);
-extern void lcd_gpio_clear(void);
+extern uint8_t lcd_gpio_clear(void);
 extern void lcd_gpio_set_cursor(uint8_t row, uint8_t column);
-extern void lcd_gpio_write_char(char character);
+extern uint8_t lcd_gpio_write_char(char character);
 extern void lcd_write_string(const char *str);
 
 #endif
